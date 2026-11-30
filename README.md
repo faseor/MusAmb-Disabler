@@ -13,6 +13,10 @@ There are no dependencies. The mod was tested on S.T.A.L.K.E.R. Anomaly 1.5.3.
 
 MO2 is recommended. Configuration is available in both MCM and internal configuration file. MCM is not required.
 
+# BUILDING
+
+Python (version 3.x.x or higher) is required to build. Run `build.py` to build the project into the fomod archive.
+
 # COMPATIBILITY
 
 It is fully compatible with the following mods:
