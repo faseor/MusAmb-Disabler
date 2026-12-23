@@ -33,11 +33,20 @@
 	<string id="ui_mcm_musamb_disabler_acquire_crawlingmist">
 		<text>Crawling mist</text>
 	</string>
+	<string id="ui_mcm_musamb_disabler_acquire_campfires">
+		<text>About campfires</text>
+	</string>
 	<string id="ui_mcm_musamb_disabler_paragraph2">
 		<text>Special settings</text>
 	</string>
 	<string id="ui_mcm_musamb_disabler_weather_levels">
 		<text>Independent weather control disabler for each location</text>
+	</string>
+	<string id="ui_mcm_musamb_disabler_campfire_radius">
+		<text>Radius of campfires</text>
+	</string>
+	<string id="ui_mcm_musamb_disabler_campfire_only_lit">
+		<text>Only lit campfires</text>
 	</string>
 	<string id="ui_mcm_musamb_disabler_mod_not_found">
 		<text>Mod not found</text>

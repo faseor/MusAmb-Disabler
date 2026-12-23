@@ -9,6 +9,9 @@ It binds the events of both the script and musamb_disabler.script.
 local defaults = {
 	["enable"] = true,
 	["acquire_zones"] = true,
+	["acquire_campfires"] = true,
+	["campfire_radius"] = 10,
+	["campfire_only_lit"] = true,
 	["acquire_weathers"] = true,
 	["acquire_surge"] = true,
 	["acquire_psistorm"] = true,
@@ -86,6 +89,10 @@ local function read_settings()
 				if defaults[name] ~= nil and value ~= nil then
 					defaults[name] = value
 				end
+			end
+			local radius = ini_cfg:r_float_ex(section, "campfire_radius")
+			if radius then
+				defaults["campfire_radius"] = radius
 			end
 			is_weathers_for_levels = ini_cfg:r_string_ex(section, "type_weathers")
 			is_weathers_for_levels = (is_weathers_for_levels and is_weathers_for_levels == "level")
@@ -417,6 +424,9 @@ function on_mcm_load()
 			{id="acquire_crawlingmist", precondition={is_3}, output="ui_mcm_musamb_disabler_mod_not_found",
 				type="check", val=1, def=defaults["acquire_crawlingmist"],
 			text="acquire_crawlingmist"},
+			{id="acquire_campfires",
+				type="check", val=1, def=defaults["acquire_campfires"],
+			text="acquire_campfires"},
 			{id="divider", type="line"},
 			-- section 2
 			{id="paragraph2",
@@ -424,7 +434,13 @@ function on_mcm_load()
 			text="ui_mcm_musamb_disabler_paragraph2"},
 			{id="weather_levels",
 				type="check", val=1, def=is_weathers_for_levels,
-			text="weather_levels"}
+			text="weather_levels"},
+			{id="campfire_radius",
+				type="track", val=2, min=1, max=30, step=1, def=defaults["campfire_radius"],
+			text="campfire_radius"},
+			{id="campfire_only_lit",
+				type="check", val=1, def=defaults["campfire_only_lit"],
+			text="campfire_only_lit"}
 		}
 	}
 end

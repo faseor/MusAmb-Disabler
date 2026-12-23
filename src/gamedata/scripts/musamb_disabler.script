@@ -19,7 +19,8 @@ local flags = {
 	["is_rmoon"] = false,
 	["is_cmist"] = false,
 	["is_dynmusic"] = false,
-	["is_mainmenu"] = false
+	["is_mainmenu"] = false,
+	["is_campfires"] = false,
 }
 local silent_zones = {}
 local silent_weathers = {}
@@ -28,6 +29,9 @@ local cur_dynmusic = ""
 local cur_menu = ""
 local is_blowout = false
 local cur_state = nil
+local cur_campfire = false
+local campfire_radius = 10
+local campfire_only_lit = true
 local state_bump, state_inside, state_outside
 
 
@@ -55,6 +59,9 @@ local function to_state(new_state)
 end
 
 local function is_inside_silent_zone()
+	if cur_campfire then
+		return true
+	end
 	for name, _ in pairs(silent_zones) do
 		if db.actor_inside_zones[name] then
 			return true
@@ -105,6 +112,9 @@ end
 function State:onDynMusic()
 end
 
+function State:onCampfire()
+end
+
 function State:onMenu()
 end
 
@@ -129,6 +139,10 @@ function StateInside:__init() super()
 end
 
 function StateInside:entry()
+	if cur_campfire and not self.zones["__campfire"] then
+		self.zones["__campfire"] = true
+		self.num_zones = self.num_zones + 1
+	end
 	for name, _ in pairs(silent_zones) do
 		if not self.zones[name] and db.actor_inside_zones[name] then
 			self.zones[name] = true
@@ -149,6 +163,10 @@ end
 function StateInside:reentry()
 	self.zones = {}
 	self.num_zones = 0
+	if cur_campfire then
+		self.zones["__campfire"] = true
+		self.num_zones = self.num_zones + 1
+	end
 	for name, _ in pairs(silent_zones) do
 		if not self.zones[name] and db.actor_inside_zones[name] then
 			self.zones[name] = true
@@ -190,6 +208,24 @@ function StateInside:onZoneExit(zone)
 	if self.num_zones <= 0 then
 		to_state(state_outside)
 		return
+	end
+end
+
+function StateInside:onCampfire(is_active)
+	if is_active then
+		if not self.zones["__campfire"] then
+			self.zones["__campfire"] = true
+			self.num_zones = self.num_zones + 1
+		end
+	else
+		if self.zones["__campfire"] then
+			self.zones["__campfire"] = nil
+			self.num_zones = self.num_zones - 1
+		end
+		if self.num_zones <= 0 then
+			to_state(state_outside)
+			return
+		end
 	end
 end
 
@@ -265,6 +301,13 @@ function StateOutside:onDynMusic()
 	elseif not silent_weathers[cur_weather] then
 		musamb.fade_next()
 		musamb.unmute()
+	end
+end
+
+function StateOutside:onCampfire(is_active)
+	if is_active then
+		to_state(state_inside)
+		return
 	end
 end
 
@@ -365,6 +408,13 @@ local function on_CombatMusic(music_state)
 	cur_state:onDynMusic()
 end
 
+local function on_Campfire(is_active)
+	if not cur_state then return end
+	if cur_campfire == is_active then return end
+	cur_campfire = is_active
+	cur_state:onCampfire(cur_campfire)
+end
+
 local function on_MainMenu(menu_state)
 	if not cur_state then return end
 	cur_menu = menu_state
@@ -408,6 +458,10 @@ local function register_events()
 		RegisterScriptCallback("on_before_cmist", on_BeforeCMist)
 		flags.is_cmist = true
 	end
+	if musamb_disabler_mcm.cfg("acquire_campfires") then
+		CreateTimeEvent("musamb_disabler", "campfire_checker", 0.5, campfire_checker_timer)
+		flags.is_campfires = true
+	end
 	is_blowout = is_blowout and (
 		flags.is_emission or
 		flags.is_psistorm or
@@ -448,6 +502,10 @@ local function unregister_events()
 		UnregisterScriptCallback("on_before_cmist", on_BeforeCMist)
 		flags.is_cmist = false
 	end
+	if flags.is_campfires then
+		RemoveTimeEvent("musamb_disabler", "campfire_checker")
+		flags.is_campfires = false
+	end
 	flags.is_enable = false
 end
 
@@ -455,6 +513,7 @@ local function update_settings(is_cleanup)
 	if is_cleanup then
 		silent_zones = {}
 		cur_dynmusic = ""
+		cur_campfire = false
 		silent_weathers = {}
 	else
 		if not musamb_disabler_mcm.cfg("acquire_combatmusic") then
@@ -484,6 +543,11 @@ local function update_settings(is_cleanup)
 			tmp["cmist"] = true
 		end
 		silent_weathers = tmp
+		if not musamb_disabler_mcm.cfg("acquire_campfires") then
+			cur_campfire = false
+		end
+		campfire_radius = musamb_disabler_mcm.cfg("campfire_radius") or 10
+		campfire_only_lit = musamb_disabler_mcm.cfg("campfire_only_lit")
 	end
 	UpdateCurWeather()
 end
@@ -508,6 +572,24 @@ function UpdateCurWeather()
 			end
 		)
 	end
+end
+
+function campfire_checker_timer()
+	if not flags.is_campfires then
+		return true
+	end
+	local is_active = false
+	local cf_binder = bind_campfire and bind_campfire.get_nearby_campfire(campfire_radius, false)
+	if cf_binder then
+		if campfire_only_lit then
+			local cf = cf_binder.get_campfire and cf_binder:get_campfire()
+			is_active = (cf ~= nil and cf:is_on() == true)
+		else
+			is_active = true
+		end
+	end
+	on_Campfire(is_active)
+	return false
 end
 
 function actor_on_net_destroy()

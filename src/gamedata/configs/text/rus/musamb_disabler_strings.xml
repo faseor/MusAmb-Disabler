@@ -34,11 +34,20 @@
 	<string id="ui_mcm_musamb_disabler_acquire_crawlingmist">
 		<text>Crawling mist</text>
 	</string>
+	<string id="ui_mcm_musamb_disabler_acquire_campfires">
+		<text>Около костров</text>
+	</string>
 	<string id="ui_mcm_musamb_disabler_paragraph2">
 		<text>Особые настройки</text>
 	</string>
 	<string id="ui_mcm_musamb_disabler_weather_levels">
 		<text>Контроль эмбиента при погоде для каждой локации</text>
+	</string>
+	<string id="ui_mcm_musamb_disabler_campfire_radius">
+		<text>Радиус костров</text>
+	</string>
+	<string id="ui_mcm_musamb_disabler_campfire_only_lit">
+		<text>Только зажженные костры</text>
 	</string>
 	<string id="ui_mcm_musamb_disabler_mod_not_found">
 		<text>Мод не найден</text>
