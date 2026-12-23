@@ -4,6 +4,7 @@ A small mod for S.T.A.L.K.E.R. Anomaly that disables the background music when t
 + Specific weather conditions will disable ambient. By default, ambient is disabled for rainy and stormy weather.
 + The Ejection and Psy-Storm also disable background music (including some other events, see Compatibility).
 + The ability to configure the weather ambience to be disabled for each location.
++ Disable ambient near campfires. Idea - Lombaxtard.
 
 # REQUIREMENTS
 
@@ -22,6 +23,10 @@ Python (version 3.x.x or higher) is required to build. Run `build.py` to build t
 It is fully compatible with the following mods:
 + [Enhanced Dynamic (Combat) Music (Update 2)](https://www.moddb.com/mods/stalker-anomaly/addons/enhanced-dynamic-combat-music)
 + [RE:D Moon](https://www.moddb.com/mods/stalker-anomaly/addons/red-moon)
+
+# CREDITS
+
+Lombaxtard
 
 # SUPPORT
 
