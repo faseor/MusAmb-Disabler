@@ -1,7 +1,7 @@
 <fomod>
 	<Name>MusAmbients Disabler</Name>
 	<Author>faseor</Author>
-	<Version>1.0.0</Version>
-	<Description>Disables background music when entering faction territories and re-enables it afterward. Also supports emissions, weather and the Crawling Mist and Bloodmoon mods.
+	<Version>1.1.0</Version>
+	<Description>Disables background music when entering faction territories and re-enables it afterward. Also supports emissions, weather and the Crawling Mist and Bloodmoon mods. Also, supports campfires.
 	</Description>
 </fomod>

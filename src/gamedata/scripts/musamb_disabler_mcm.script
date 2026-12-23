@@ -390,7 +390,7 @@ function on_mcm_load()
 	return {
 		id = "musamb_disabler",
 		sh = true,
-		version = "1.0.0",
+		version = "1.1.0",
 		precondition = { is_1 },
 		output = modpack_text,
 		gr = {
