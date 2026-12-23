@@ -107,7 +107,7 @@ It returns nothing.
 --]]
 function fade_next()
 	if exclusive_obj then
-		exclusive_obj("fade", ambient_controller:get_volumes())
+		exclusive_obj("fade_next", ambient_controller:get_volumes())
 	else
 		ambient_controller:fade_next()
 	end
@@ -306,17 +306,21 @@ end
 --[[----------------------------------------------------------------------------
 --]]----------------------------------------------------------------------------
 local function main_menu_on_init()
-	if is_combat_music_ambient_music_control_hooked then
-		is_in_mainmenu = true
+	is_in_mainmenu = true
+	if ambient_controller then
 		ambient_controller:main_menu_case("main_menu_init", ambient_controller:get_volumes())
 	end
 end
 
 local function main_menu_on_quit()
-	if is_combat_music_ambient_music_control_hooked then
-		is_in_mainmenu = false
+	is_in_mainmenu = false
+	if ambient_controller then
 		ambient_controller:main_menu_case("main_menu_quit", ambient_controller:get_volumes())
 	end
+end
+
+local function actor_on_first_update()
+	is_in_mainmenu = false
 end
 
 local function actor_on_net_destroy()
@@ -337,7 +341,7 @@ local function hook_ambient_music_console_execution()
 	end
 	_G.exec_console_cmd = function(param)
 		if type(param) == "string" and starts_with(param, "snd_volume_music") then
-			local v = tonumber(str_explode(param, " ")[2])
+			local v = tonumber(param:match("snd_volume_music%s+([%d%.]+)"))
 			if is_in_mainmenu then
 				ambient_controller:main_menu_case("main_menu_set", v, ambient_controller:get_volumes())
 			else
@@ -354,6 +358,7 @@ end
 	It catches the scripting for dynamic music in the gameplay. Only two scripts for dynamic music are known. If a new script with an unconventional API appears, this function needs to be rewritten for the new script.
 --]]
 local function hook_xrs_dyn_music()
+	if not xrs_dyn_music then return end
 	if is_combat_music_ambient_music_control_hooked then return end
 	if isDynamicMusicModByOrleon() then
 		local obj = xrs_dyn_music.CCombatMusic
@@ -405,6 +410,7 @@ function on_game_start()
 	RegisterScriptCallback("main_menu_on_init", main_menu_on_init)
 	RegisterScriptCallback("main_menu_on_quit", main_menu_on_quit)
 	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
 	hook_ambient_music_console_execution()
 	hook_xrs_dyn_music()
 	AddScriptCallback(event_name)
@@ -417,7 +423,8 @@ function on_game_end()
 	UnregisterScriptCallback("main_menu_on_init", main_menu_on_init)
 	UnregisterScriptCallback("main_menu_on_quit", main_menu_on_quit)
 	UnregisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
-	ambient_controller.to_default()
+	UnregisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	if ambient_controller then ambient_controller:to_default() end
 end
 
 --------------------------------------------------------------------------------
@@ -558,7 +565,7 @@ function AmbientMusicController:fade_prepare(v, s)
 		return
 	end
 	self.eventless_fading = s
-	self.volume_fading = v
+	self.volume_fading = clamp(v, 0, 1)
 	self.volume_fading_from = get_musamb()
 	self.fade_start_time = get_miliseconds()
 	if self.is_fading then
@@ -573,12 +580,15 @@ end
 
 function AmbientMusicController:fade_start()
 	if self.is_in_mainmenu then return false end
+	if not self.is_fading then
+		self.is_fading = true
+	end
 	local v = self.volume_fading
 	local c = (get_miliseconds() - self.fade_start_time) / self.fade_duration
 	c = clamp(c, 0, 1)
 	v = self.volume_fading_from + (c * (self.volume_fading - self.volume_fading_from))
 	set_musamb(clamp(v, 0, 1))
-	if c == 0 or c == 1 then
+	if c == self.volume_fading then
 		return self:fade_finish()
 	end
 	return false
@@ -592,7 +602,9 @@ function AmbientMusicController:fade_finish(is_immediate)
 	self.volume_fading = 0
 	self.volume_fading_from = 0
 	self.fade_start_time = 0
-	self.is_fading = false
+	if self.is_fading then
+		self.is_fading = false
+	end
 	if is_immediate then
 		RemoveTimeEvent("musamb", "FadeAmbient")
 	end

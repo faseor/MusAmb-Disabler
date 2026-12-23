@@ -83,11 +83,11 @@ local function read_settings()
 				tmp[name] = ini_cfg:r_bool_ex(section, name)
 			end
 			for name, value in pairs(tmp) do
-				if defaults[name] and value then
+				if defaults[name] ~= nil and value ~= nil then
 					defaults[name] = value
 				end
 			end
-			is_weathers_for_levels = ini_cfg:r_bool_ex(section, "type_weathers")
+			is_weathers_for_levels = ini_cfg:r_string_ex(section, "type_weathers")
 			is_weathers_for_levels = (is_weathers_for_levels and is_weathers_for_levels == "level")
 			is_modpack = ini_cfg:r_bool_ex(section, "modpack_control")
 			is_modpack = (type(is_modpack) ~= "nil" and is_modpack)
@@ -314,7 +314,7 @@ end
 local function hook_crawlingmist()
 	if is_crawlingmist_hooked then return end
 	-- check mod signature
-	local obj = crawling_mist_manager and crawling_mist_manager.CBloodMoonManager
+	local obj = crawling_mist_manager and crawling_mist_manager.CCMistManager
 	if not (obj and crawling_mist_mcm) then return end
 	if crawling_mist_manager.is_callbacks_support then
 		is_crawlingmist_hooked = true
@@ -329,7 +329,7 @@ local function hook_crawlingmist()
 	local f__update = obj.update
 	if
 		type(f__start) == "function" and
-		type(f__skip_crawling_mist) == "function" and
+		type(f__skip_cmist) == "function" and
 		type(f__finish) == "function" and
 		type(f__update) == "function"
 	then

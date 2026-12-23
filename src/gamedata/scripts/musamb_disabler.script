@@ -377,12 +377,12 @@ end
 --[[----------------------------------------------------------------------------
 --]]----------------------------------------------------------------------------
 local function register_events()
+	if flags.is_enable then return end
+	if not musamb_disabler_mcm.cfg("enable") then return end
 	if musamb_disabler_mcm.cfg("acquire_combatmusic") then
 		RegisterScriptCallback("on_combat_music", on_CombatMusic)
 		flags.is_dynmusic = true
 	end
-	if flags.is_enable then return end
-	if not musamb_disabler_mcm.cfg("enable") then return end
 	if musamb_disabler_mcm.cfg("acquire_zones") then
 		RegisterScriptCallback("on_actor_zone_enter", on_ZoneEnter)
 		RegisterScriptCallback("on_actor_zone_exit", on_ZoneExit)
@@ -496,7 +496,7 @@ end
 
 function UpdateCurWeather()
 	-- easy way to get current weather
-	cur_weather = level_weathers.WeatherManager:get_curr_weather()
+	level_weathers.get_weather_manager():get_curr_weather()
 	-- hard way (level_weathers script bug avoid)
 	if not cur_weather then
 		cur_weather = ""
@@ -511,6 +511,8 @@ function UpdateCurWeather()
 end
 
 function actor_on_net_destroy()
+	is_blowout = false
+	UnregisterScriptCallback("actor_on_interaction", on_ActorInteraction)
 	unregister_events()
 	update_settings(true)
 	to_state(state_bump)
